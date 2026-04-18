@@ -18,6 +18,8 @@ tags:
     description: Search operations
   - name: stats
     description: Platform statistics
+  - name: uploads
+    description: Student file uploads
 
 paths:
   /healthz:
@@ -268,6 +270,44 @@ paths:
                 items:
                   $ref: "#/components/schemas/SubjectStat"
 
+  /storage/uploads/request-url:
+    post:
+      operationId: requestUploadUrl
+      tags: [uploads]
+      summary: Request a presigned URL for direct file upload to storage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequestUploadUrlBody"
+      responses:
+        "200":
+          description: Presigned upload URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestUploadUrlResponse"
+
+  /uploads/resources:
+    post:
+      operationId: createUploadedResource
+      tags: [uploads]
+      summary: Create a resource record after successful file upload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUploadedResourceBody"
+      responses:
+        "201":
+          description: Resource created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Resource"
+
 components:
   schemas:
     HealthStatus:
@@ -342,6 +382,14 @@ components:
           type: boolean
         downloadUrl:
           type: string
+        isUserUploaded:
+          type: boolean
+        uploadedBy:
+          type: string
+        objectPath:
+          type: string
+        status:
+          type: string
       required:
         - id
         - title
@@ -357,6 +405,62 @@ components:
         - isVerified
         - isTopperNote
         - downloadUrl
+        - isUserUploaded
+        - status
+
+    RequestUploadUrlBody:
+      type: object
+      properties:
+        name:
+          type: string
+        size:
+          type: integer
+        contentType:
+          type: string
+      required:
+        - name
+        - size
+        - contentType
+
+    RequestUploadUrlResponse:
+      type: object
+      properties:
+        uploadURL:
+          type: string
+        objectPath:
+          type: string
+      required:
+        - uploadURL
+        - objectPath
+
+    CreateUploadedResourceBody:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+          enum: [notes, case_laws, previous_papers, important_questions, bare_acts, assignments]
+        subjectId:
+          type: integer
+        tags:
+          type: array
+          items:
+            type: string
+        uploadedBy:
+          type: string
+        objectPath:
+          type: string
+        fileSize:
+          type: string
+      required:
+        - title
+        - description
+        - category
+        - subjectId
+        - objectPath
 
     PlatformStats:
       type: object

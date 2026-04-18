@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { BookOpen, Search, Menu, X, Scale } from "lucide-react";
+import { Search, Menu, X, Scale, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
@@ -56,7 +56,7 @@ export function Navbar() {
             </div>
           </div>
 
-          <div className="hidden md:flex items-center gap-4">
+          <div className="hidden md:flex items-center gap-3">
             <form onSubmit={handleSearch} className="relative group">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                 <Search className="h-4 w-4 text-gray-400 group-focus-within:text-primary transition-colors" />
@@ -64,11 +64,17 @@ export function Navbar() {
               <Input
                 type="search"
                 placeholder="Search resources..."
-                className="w-64 pl-10 bg-white/5 border-white/10 text-white placeholder:text-gray-500 focus-visible:ring-primary focus-visible:border-primary transition-all"
+                className="w-56 pl-10 bg-white/5 border-white/10 text-white placeholder:text-gray-500 focus-visible:ring-primary focus-visible:border-primary transition-all"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </form>
+            <Link href="/upload">
+              <Button className="bg-primary hover:bg-primary/90 text-white text-sm font-semibold gap-2 px-4">
+                <Upload className="h-4 w-4" />
+                Upload
+              </Button>
+            </Link>
           </div>
 
           <div className="flex md:hidden">
@@ -105,6 +111,13 @@ export function Navbar() {
                 {link.label}
               </Link>
             ))}
+            <Link
+              href="/upload"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="block px-3 py-2 rounded-md text-base font-medium bg-primary/10 text-primary border border-primary/20"
+            >
+              ↑ Upload Notes
+            </Link>
             <form onSubmit={handleSearch} className="mt-4 px-3 relative">
               <div className="absolute inset-y-0 left-3 pl-3 flex items-center pointer-events-none">
                 <Search className="h-4 w-4 text-gray-400" />

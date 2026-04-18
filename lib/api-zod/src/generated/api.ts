@@ -89,6 +89,10 @@ export const ListSubjectResourcesResponseItem = zod.object({
   isVerified: zod.boolean(),
   isTopperNote: zod.boolean(),
   downloadUrl: zod.string(),
+  isUserUploaded: zod.boolean(),
+  uploadedBy: zod.string().optional(),
+  objectPath: zod.string().optional(),
+  status: zod.string(),
 });
 export const ListSubjectResourcesResponse = zod.array(
   ListSubjectResourcesResponseItem,
@@ -127,6 +131,10 @@ export const ListResourcesResponseItem = zod.object({
   isVerified: zod.boolean(),
   isTopperNote: zod.boolean(),
   downloadUrl: zod.string(),
+  isUserUploaded: zod.boolean(),
+  uploadedBy: zod.string().optional(),
+  objectPath: zod.string().optional(),
+  status: zod.string(),
 });
 export const ListResourcesResponse = zod.array(ListResourcesResponseItem);
 
@@ -159,6 +167,10 @@ export const GetResourceResponse = zod.object({
   isVerified: zod.boolean(),
   isTopperNote: zod.boolean(),
   downloadUrl: zod.string(),
+  isUserUploaded: zod.boolean(),
+  uploadedBy: zod.string().optional(),
+  objectPath: zod.string().optional(),
+  status: zod.string(),
 });
 
 /**
@@ -199,6 +211,10 @@ export const ListLatestResourcesResponseItem = zod.object({
   isVerified: zod.boolean(),
   isTopperNote: zod.boolean(),
   downloadUrl: zod.string(),
+  isUserUploaded: zod.boolean(),
+  uploadedBy: zod.string().optional(),
+  objectPath: zod.string().optional(),
+  status: zod.string(),
 });
 export const ListLatestResourcesResponse = zod.array(
   ListLatestResourcesResponseItem,
@@ -235,6 +251,10 @@ export const ListPopularResourcesResponseItem = zod.object({
   isVerified: zod.boolean(),
   isTopperNote: zod.boolean(),
   downloadUrl: zod.string(),
+  isUserUploaded: zod.boolean(),
+  uploadedBy: zod.string().optional(),
+  objectPath: zod.string().optional(),
+  status: zod.string(),
 });
 export const ListPopularResourcesResponse = zod.array(
   ListPopularResourcesResponseItem,
@@ -271,6 +291,10 @@ export const SearchResourcesResponseItem = zod.object({
   isVerified: zod.boolean(),
   isTopperNote: zod.boolean(),
   downloadUrl: zod.string(),
+  isUserUploaded: zod.boolean(),
+  uploadedBy: zod.string().optional(),
+  objectPath: zod.string().optional(),
+  status: zod.string(),
 });
 export const SearchResourcesResponse = zod.array(SearchResourcesResponseItem);
 
@@ -293,3 +317,38 @@ export const GetSubjectStatsResponseItem = zod.object({
   resourceCount: zod.number(),
 });
 export const GetSubjectStatsResponse = zod.array(GetSubjectStatsResponseItem);
+
+/**
+ * @summary Request a presigned URL for direct file upload to storage
+ */
+export const RequestUploadUrlBody = zod.object({
+  name: zod.string(),
+  size: zod.number(),
+  contentType: zod.string(),
+});
+
+export const RequestUploadUrlResponse = zod.object({
+  uploadURL: zod.string(),
+  objectPath: zod.string(),
+});
+
+/**
+ * @summary Create a resource record after successful file upload
+ */
+export const CreateUploadedResourceBody = zod.object({
+  title: zod.string(),
+  description: zod.string(),
+  category: zod.enum([
+    "notes",
+    "case_laws",
+    "previous_papers",
+    "important_questions",
+    "bare_acts",
+    "assignments",
+  ]),
+  subjectId: zod.number(),
+  tags: zod.array(zod.string()).optional(),
+  uploadedBy: zod.string().optional(),
+  objectPath: zod.string(),
+  fileSize: zod.string().optional(),
+});

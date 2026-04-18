@@ -1,7 +1,5 @@
 import { format } from "date-fns";
-import { Download, FileText, CheckCircle, Star, File as FileIcon, Presentation, Calendar, Eye } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Download, FileText, CheckCircle, Star, File as FileIcon, Presentation, Calendar, Users } from "lucide-react";
 import type { Resource } from "@workspace/api-client-react";
 
 interface ResourceCardProps {
@@ -42,6 +40,12 @@ export function ResourceCard({ resource, compact = false }: ResourceCardProps) {
             {category.label}
           </span>
           <div className="flex items-center gap-1.5">
+            {resource.isUserUploaded && (
+              <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                <Users className="h-3 w-3" />
+                Community
+              </span>
+            )}
             {resource.isTopperNote && (
               <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-yellow-50 text-yellow-700 border border-yellow-200">
                 <Star className="h-3 w-3 fill-yellow-500 text-yellow-500" />
@@ -89,14 +93,23 @@ export function ResourceCard({ resource, compact = false }: ResourceCardProps) {
             <span className="text-xs text-gray-400">• {resource.fileSize}</span>
           </div>
           <div className="flex items-center gap-3 text-xs text-gray-400">
-            <span className="flex items-center gap-1">
-              <Download className="h-3.5 w-3.5" />
-              {resource.downloadCount.toLocaleString()}
-            </span>
-            <span className="flex items-center gap-1">
-              <Calendar className="h-3.5 w-3.5" />
-              {format(new Date(resource.uploadedAt), "MMM yyyy")}
-            </span>
+            {resource.isUserUploaded && resource.uploadedBy ? (
+              <span className="flex items-center gap-1 text-indigo-500 font-medium truncate max-w-[120px]">
+                <Users className="h-3.5 w-3.5 flex-shrink-0" />
+                {resource.uploadedBy}
+              </span>
+            ) : (
+              <>
+                <span className="flex items-center gap-1">
+                  <Download className="h-3.5 w-3.5" />
+                  {resource.downloadCount.toLocaleString()}
+                </span>
+                <span className="flex items-center gap-1">
+                  <Calendar className="h-3.5 w-3.5" />
+                  {format(new Date(resource.uploadedAt), "MMM yyyy")}
+                </span>
+              </>
+            )}
           </div>
         </div>
       </div>

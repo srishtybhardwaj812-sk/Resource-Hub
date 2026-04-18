@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./createUploadedResourceBody";
+export * from "./createUploadedResourceBodyCategory";
 export * from "./healthStatus";
 export * from "./listLatestResourcesParams";
 export * from "./listPopularResourcesParams";
@@ -13,6 +15,8 @@ export * from "./listResourcesParams";
 export * from "./listSubjectResourcesCategory";
 export * from "./listSubjectResourcesParams";
 export * from "./platformStats";
+export * from "./requestUploadUrlBody";
+export * from "./requestUploadUrlResponse";
 export * from "./resource";
 export * from "./resourceCategory";
 export * from "./searchResourcesParams";

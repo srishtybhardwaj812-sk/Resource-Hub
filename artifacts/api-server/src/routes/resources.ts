@@ -2,6 +2,7 @@ import { Router } from "express";
 import { db, resourcesTable, subjectsTable } from "@workspace/db";
 import { eq, desc, ilike, or, and, sql } from "drizzle-orm";
 import { generateResourcePdf } from "../pdf-generator";
+import { ObjectStorageService } from "../lib/objectStorage";
 import {
   ListSubjectResourcesParams,
   ListSubjectResourcesQueryParams,
@@ -35,6 +36,10 @@ function formatResource(r: typeof resourcesTable.$inferSelect, subjectName: stri
     isVerified: r.isVerified,
     isTopperNote: r.isTopperNote,
     downloadUrl: `/api/resources/${r.id}/download`,
+    isUserUploaded: r.isUserUploaded ?? false,
+    uploadedBy: r.uploadedBy ?? null,
+    objectPath: r.objectPath ?? null,
+    status: r.status ?? "approved",
   };
 }
 
@@ -196,6 +201,23 @@ router.get("/resources/:resourceId/download", async (req, res) => {
     .where(eq(resourcesTable.id, resourceId));
 
   const r = row.resource;
+
+  if (r.isUserUploaded && r.objectPath) {
+    try {
+      const storage = new ObjectStorageService();
+      const file = await storage.getObjectEntityFile(r.objectPath);
+      const downloadRes = await storage.downloadObject(file);
+      const safeTitle = r.title.replace(/[^a-zA-Z0-9\s\-_]/g, "").replace(/\s+/g, "_").substring(0, 80);
+      res.setHeader("Content-Disposition", `attachment; filename="${safeTitle}.pdf"`);
+      res.setHeader("Content-Type", "application/pdf");
+      const buf = Buffer.from(await downloadRes.arrayBuffer());
+      res.send(buf);
+    } catch {
+      res.status(404).json({ error: "Uploaded file not found" });
+    }
+    return;
+  }
+
   generateResourcePdf(
     {
       id: r.id,

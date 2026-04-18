@@ -9,6 +9,7 @@ import Subjects from "@/pages/subjects";
 import SubjectDetail from "@/pages/subject-detail";
 import Resources from "@/pages/resources";
 import Search from "@/pages/search";
+import Upload from "@/pages/upload";
 
 const queryClient = new QueryClient();
 
@@ -20,6 +21,7 @@ function Router() {
       <Route path="/subjects/:id" component={SubjectDetail} />
       <Route path="/resources" component={Resources} />
       <Route path="/search" component={Search} />
+      <Route path="/upload" component={Upload} />
       <Route component={NotFound} />
     </Switch>
   );

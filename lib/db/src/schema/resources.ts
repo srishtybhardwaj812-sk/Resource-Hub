@@ -17,6 +17,10 @@ export const resourcesTable = pgTable("resources", {
   isVerified: boolean("is_verified").notNull().default(false),
   isTopperNote: boolean("is_topper_note").notNull().default(false),
   downloadUrl: text("download_url").notNull(),
+  isUserUploaded: boolean("is_user_uploaded").notNull().default(false),
+  uploadedBy: text("uploaded_by"),
+  objectPath: text("object_path"),
+  status: text("status").notNull().default("approved"),
 });
 
 export const insertResourceSchema = createInsertSchema(resourcesTable).omit({ id: true });

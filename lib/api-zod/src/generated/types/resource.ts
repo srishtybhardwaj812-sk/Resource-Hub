@@ -22,4 +22,8 @@ export interface Resource {
   isVerified: boolean;
   isTopperNote: boolean;
   downloadUrl: string;
+  isUserUploaded: boolean;
+  uploadedBy?: string;
+  objectPath?: string;
+  status: string;
 }

@@ -47,6 +47,44 @@ export interface Resource {
   isVerified: boolean;
   isTopperNote: boolean;
   downloadUrl: string;
+  isUserUploaded: boolean;
+  uploadedBy?: string;
+  objectPath?: string;
+  status: string;
+}
+
+export interface RequestUploadUrlBody {
+  name: string;
+  size: number;
+  contentType: string;
+}
+
+export interface RequestUploadUrlResponse {
+  uploadURL: string;
+  objectPath: string;
+}
+
+export type CreateUploadedResourceBodyCategory =
+  (typeof CreateUploadedResourceBodyCategory)[keyof typeof CreateUploadedResourceBodyCategory];
+
+export const CreateUploadedResourceBodyCategory = {
+  notes: "notes",
+  case_laws: "case_laws",
+  previous_papers: "previous_papers",
+  important_questions: "important_questions",
+  bare_acts: "bare_acts",
+  assignments: "assignments",
+} as const;
+
+export interface CreateUploadedResourceBody {
+  title: string;
+  description: string;
+  category: CreateUploadedResourceBodyCategory;
+  subjectId: number;
+  tags?: string[];
+  uploadedBy?: string;
+  objectPath: string;
+  fileSize?: string;
 }
 
 export interface PlatformStats {
