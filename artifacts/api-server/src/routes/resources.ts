@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { db, resourcesTable, subjectsTable } from "@workspace/db";
 import { eq, desc, ilike, or, and, sql } from "drizzle-orm";
+import { generateResourcePdf } from "../pdf-generator";
 import {
   ListSubjectResourcesParams,
   ListSubjectResourcesQueryParams,
@@ -178,8 +179,9 @@ router.get("/resources/:resourceId/download", async (req, res) => {
   const { resourceId } = parsed.data;
 
   const [row] = await db
-    .select()
+    .select({ resource: resourcesTable, subjectName: subjectsTable.name })
     .from(resourcesTable)
+    .leftJoin(subjectsTable, eq(resourcesTable.subjectId, subjectsTable.id))
     .where(eq(resourcesTable.id, resourceId))
     .limit(1);
 
@@ -193,31 +195,20 @@ router.get("/resources/:resourceId/download", async (req, res) => {
     .set({ downloadCount: sql`${resourcesTable.downloadCount} + 1` })
     .where(eq(resourcesTable.id, resourceId));
 
-  const safeTitle = row.title
-    .replace(/[^a-zA-Z0-9\s\-_]/g, "")
-    .replace(/\s+/g, "_")
-    .substring(0, 80);
-  const filename = `${safeTitle}.pdf`;
-
-  try {
-    const upstream = await fetch(row.downloadUrl, {
-      headers: { "User-Agent": "AskUs-LawPlatform/1.0" },
-    });
-
-    if (!upstream.ok) {
-      res.status(502).json({ error: "Could not retrieve file" });
-      return;
-    }
-
-    res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-    res.setHeader("Content-Type", "application/pdf");
-    res.setHeader("Cache-Control", "no-cache");
-
-    const buffer = await upstream.arrayBuffer();
-    res.send(Buffer.from(buffer));
-  } catch {
-    res.status(502).json({ error: "File download failed" });
-  }
+  const r = row.resource;
+  generateResourcePdf(
+    {
+      id: r.id,
+      title: r.title,
+      description: r.description ?? "",
+      category: r.category,
+      subjectName: row.subjectName ?? "Law",
+      tags: r.tags,
+      isVerified: r.isVerified ?? false,
+      isTopperNote: r.isTopperNote ?? false,
+    },
+    res
+  );
 });
 
 router.get("/search", async (req, res) => {
