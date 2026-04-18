@@ -1,2 +1,14 @@
 export * from "./generated/api";
-export * from "./generated/types";
+export type {
+  HealthStatus,
+  Resource,
+  ResourceCategory,
+  Subject,
+  SubjectStat,
+  PlatformStats,
+  ListResourcesParams,
+  ListLatestResourcesParams,
+  ListPopularResourcesParams,
+  SearchResourcesParams,
+  ListSubjectResourcesCategory,
+} from "./generated/types";

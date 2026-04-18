@@ -3,20 +3,28 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: AskUs - Law Student Resource Sharing Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: subjects
+    description: Law subjects
+  - name: resources
+    description: Study resources
+  - name: search
+    description: Search operations
+  - name: stats
+    description: Platform statistics
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +32,242 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /subjects:
+    get:
+      operationId: listSubjects
+      tags: [subjects]
+      summary: List all law subjects
+      responses:
+        "200":
+          description: List of subjects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Subject"
+
+  /subjects/{subjectId}:
+    get:
+      operationId: getSubject
+      tags: [subjects]
+      summary: Get a subject by ID
+      parameters:
+        - name: subjectId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Subject details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subject"
+
+  /subjects/{subjectId}/resources:
+    get:
+      operationId: listSubjectResources
+      tags: [resources]
+      summary: List resources for a subject
+      parameters:
+        - name: subjectId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [notes, case_laws, previous_papers, important_questions, bare_acts, assignments]
+      responses:
+        "200":
+          description: List of resources
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Resource"
+
+  /resources:
+    get:
+      operationId: listResources
+      tags: [resources]
+      summary: List all resources with filters
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: subjectId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: List of resources
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Resource"
+
+  /resources/{resourceId}:
+    get:
+      operationId: getResource
+      tags: [resources]
+      summary: Get resource details
+      parameters:
+        - name: resourceId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Resource details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Resource"
+
+  /resources/{resourceId}/download:
+    get:
+      operationId: downloadResource
+      tags: [resources]
+      summary: Download a resource file
+      parameters:
+        - name: resourceId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: File download
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+
+  /resources/latest:
+    get:
+      operationId: listLatestResources
+      tags: [resources]
+      summary: Get latest uploaded resources
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: Latest resources
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Resource"
+
+  /resources/popular:
+    get:
+      operationId: listPopularResources
+      tags: [resources]
+      summary: Get most downloaded resources
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: Popular resources
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Resource"
+
+  /search:
+    get:
+      operationId: searchResources
+      tags: [search]
+      summary: Search resources
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: subjectId
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Resource"
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [stats]
+      summary: Get platform statistics
+      responses:
+        "200":
+          description: Platform stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformStats"
+
+  /stats/subjects:
+    get:
+      operationId: getSubjectStats
+      tags: [stats]
+      summary: Get resource count per subject
+      responses:
+        "200":
+          description: Subject resource counts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SubjectStat"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +278,113 @@ components:
       required:
         - status
 
+    Subject:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        code:
+          type: string
+        description:
+          type: string
+        semester:
+          type: integer
+        course:
+          type: string
+        resourceCount:
+          type: integer
+        iconName:
+          type: string
+      required:
+        - id
+        - name
+        - code
+        - description
+        - semester
+        - course
+        - resourceCount
+        - iconName
+
+    Resource:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+          enum: [notes, case_laws, previous_papers, important_questions, bare_acts, assignments]
+        subjectId:
+          type: integer
+        subjectName:
+          type: string
+        fileType:
+          type: string
+        fileSize:
+          type: string
+        downloadCount:
+          type: integer
+        tags:
+          type: array
+          items:
+            type: string
+        uploadedAt:
+          type: string
+          format: date-time
+        isVerified:
+          type: boolean
+        isTopperNote:
+          type: boolean
+        downloadUrl:
+          type: string
+      required:
+        - id
+        - title
+        - description
+        - category
+        - subjectId
+        - subjectName
+        - fileType
+        - fileSize
+        - downloadCount
+        - tags
+        - uploadedAt
+        - isVerified
+        - isTopperNote
+        - downloadUrl
+
+    PlatformStats:
+      type: object
+      properties:
+        totalResources:
+          type: integer
+        totalSubjects:
+          type: integer
+        totalDownloads:
+          type: integer
+        totalStudents:
+          type: integer
+      required:
+        - totalResources
+        - totalSubjects
+        - totalDownloads
+        - totalStudents
+
+    SubjectStat:
+      type: object
+      properties:
+        subjectId:
+          type: integer
+        subjectName:
+          type: string
+        resourceCount:
+          type: integer
+      required:
+        - subjectId
+        - subjectName
+        - resourceCount

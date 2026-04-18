@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "6sNN4Nc1EZqWUgrIRKjZz"
+uri = "file://artifacts/askus/public/images/hero-library.jpg"
+type = "image"
+title = "classic law library with books"
