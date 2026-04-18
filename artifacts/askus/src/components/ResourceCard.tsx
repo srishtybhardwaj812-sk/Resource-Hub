@@ -1,117 +1,120 @@
 import { format } from "date-fns";
-import { Download, FileText, CheckCircle, Star, File as FileIcon, Presentation, FileType } from "lucide-react";
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
+import { Download, FileText, CheckCircle, Star, File as FileIcon, Presentation, Calendar, Eye } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Resource } from "@workspace/api-client-react";
 
 interface ResourceCardProps {
   resource: Resource;
+  compact?: boolean;
 }
 
-const CATEGORY_LABELS: Record<string, string> = {
-  notes: "Notes",
-  case_laws: "Case Laws",
-  previous_papers: "Previous Year Papers",
-  important_questions: "Important Questions",
-  bare_acts: "Bare Acts",
-  assignments: "Assignments",
+const CATEGORY_CONFIG: Record<string, { label: string; color: string }> = {
+  notes: { label: "Notes", color: "bg-blue-50 text-blue-700 border-blue-200" },
+  case_laws: { label: "Case Laws", color: "bg-purple-50 text-purple-700 border-purple-200" },
+  previous_papers: { label: "Prev. Year Papers", color: "bg-amber-50 text-amber-700 border-amber-200" },
+  important_questions: { label: "Important Q&A", color: "bg-green-50 text-green-700 border-green-200" },
+  bare_acts: { label: "Bare Acts", color: "bg-red-50 text-red-700 border-red-200" },
+  assignments: { label: "Assignments", color: "bg-gray-50 text-gray-700 border-gray-200" },
 };
 
-export function ResourceCard({ resource }: ResourceCardProps) {
-  const getFileIcon = (type: string) => {
-    switch (type.toUpperCase()) {
-      case 'PDF':
-        return <FileText className="h-4 w-4 text-red-500" />;
-      case 'DOCX':
-      case 'DOC':
-        return <FileIcon className="h-4 w-4 text-blue-500" />;
-      case 'PPT':
-      case 'PPTX':
-        return <Presentation className="h-4 w-4 text-orange-500" />;
-      default:
-        return <FileType className="h-4 w-4 text-gray-500" />;
-    }
-  };
+export function ResourceCard({ resource, compact = false }: ResourceCardProps) {
+  const category = CATEGORY_CONFIG[resource.category] ?? { label: resource.category, color: "bg-gray-50 text-gray-700 border-gray-200" };
 
-  const getFileBadgeColor = (type: string) => {
-    switch (type.toUpperCase()) {
-      case 'PDF':
-        return 'bg-red-500/10 text-red-600 border-red-500/20';
-      case 'DOCX':
-      case 'DOC':
-        return 'bg-blue-500/10 text-blue-600 border-blue-500/20';
-      case 'PPT':
-      case 'PPTX':
-        return 'bg-orange-500/10 text-orange-600 border-orange-500/20';
-      default:
-        return 'bg-gray-500/10 text-gray-600 border-gray-500/20';
-    }
-  };
+  const fileIcon = resource.fileType === "DOCX" || resource.fileType === "DOC"
+    ? <FileIcon className="h-5 w-5 text-blue-600" />
+    : resource.fileType === "PPT" || resource.fileType === "PPTX"
+    ? <Presentation className="h-5 w-5 text-orange-600" />
+    : <FileText className="h-5 w-5 text-red-600" />;
+
+  const fileBg = resource.fileType === "DOCX" || resource.fileType === "DOC"
+    ? "bg-blue-50 border-blue-200"
+    : resource.fileType === "PPT" || resource.fileType === "PPTX"
+    ? "bg-orange-50 border-orange-200"
+    : "bg-red-50 border-red-200";
 
   return (
-    <Card className="flex flex-col h-full bg-white transition-all duration-300 hover:shadow-lg hover:-translate-y-1 border-gray-200">
-      <CardHeader className="pb-3">
-        <div className="flex justify-between items-start mb-2 gap-2">
-          <Badge variant="outline" className="font-medium bg-gray-50 text-gray-700 border-gray-200 rounded-sm px-2.5 py-0.5">
-            {CATEGORY_LABELS[resource.category] || resource.category}
-          </Badge>
-          <div className="flex gap-1.5 shrink-0">
-            {resource.isVerified && (
-              <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 flex items-center gap-1 rounded-sm px-2">
-                <CheckCircle className="h-3 w-3" />
-                <span>Verified</span>
-              </Badge>
-            )}
+    <div className="group bg-white border border-gray-200 rounded-xl overflow-hidden hover:border-[#C9A227]/40 hover:shadow-lg transition-all duration-300 flex flex-col h-full">
+      {/* Top bar */}
+      <div className="px-5 pt-4 pb-3 border-b border-gray-100">
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <span className={`inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-full border ${category.color}`}>
+            {category.label}
+          </span>
+          <div className="flex items-center gap-1.5">
             {resource.isTopperNote && (
-              <Badge variant="secondary" className="bg-blue-500/10 text-blue-700 border-blue-500/20 flex items-center gap-1 rounded-sm px-2">
-                <Star className="h-3 w-3" />
-                <span>Topper</span>
-              </Badge>
+              <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-yellow-50 text-yellow-700 border border-yellow-200">
+                <Star className="h-3 w-3 fill-yellow-500 text-yellow-500" />
+                Topper
+              </span>
+            )}
+            {resource.isVerified && (
+              <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <CheckCircle className="h-3 w-3" />
+                Verified
+              </span>
             )}
           </div>
         </div>
-        <h3 className="font-serif text-lg font-bold leading-tight text-gray-900 line-clamp-2" title={resource.title}>
+        <h3 className="font-bold text-gray-900 text-base leading-snug line-clamp-2 group-hover:text-[#0a1628] transition-colors">
           {resource.title}
         </h3>
-        <p className="text-sm font-medium text-primary mt-1">{resource.subjectName}</p>
-      </CardHeader>
-      
-      <CardContent className="flex-grow pb-4">
-        <p className="text-sm text-gray-600 line-clamp-2 mb-4" title={resource.description}>
-          {resource.description}
-        </p>
-        
-        <div className="flex flex-wrap gap-2 mb-4">
-          {resource.tags.slice(0, 3).map(tag => (
-            <span key={tag} className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600">
-              #{tag}
-            </span>
-          ))}
-        </div>
-        
-        <div className="flex items-center justify-between text-xs text-gray-500 mt-auto pt-4 border-t border-gray-100">
-          <div className="flex items-center gap-1.5">
-            <span className={`px-2 py-1 rounded border flex items-center gap-1 ${getFileBadgeColor(resource.fileType)}`}>
-              {getFileIcon(resource.fileType)}
-              <span className="font-semibold">{resource.fileType}</span>
-            </span>
-            <span>• {resource.fileSize}</span>
+        <p className="text-xs font-semibold text-[#C9A227] mt-1 uppercase tracking-wide">{resource.subjectName}</p>
+      </div>
+
+      {/* Body */}
+      <div className="px-5 py-3 flex-1 flex flex-col gap-3">
+        {!compact && (
+          <p className="text-sm text-gray-600 leading-relaxed line-clamp-2">
+            {resource.description}
+          </p>
+        )}
+
+        {/* Tags */}
+        {resource.tags.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {resource.tags.slice(0, 3).map(tag => (
+              <span key={tag} className="text-[11px] font-medium px-2 py-0.5 bg-gray-100 text-gray-500 rounded-full">
+                #{tag}
+              </span>
+            ))}
           </div>
-          <div className="flex items-center gap-1">
-            <Download className="h-3.5 w-3.5" />
-            <span>{resource.downloadCount.toLocaleString()}</span>
+        )}
+
+        {/* Meta row */}
+        <div className="flex items-center justify-between mt-auto pt-3 border-t border-gray-100">
+          <div className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border ${fileBg}`}>
+            {fileIcon}
+            <span className="text-xs font-bold text-gray-700">{resource.fileType}</span>
+            <span className="text-xs text-gray-400">• {resource.fileSize}</span>
+          </div>
+          <div className="flex items-center gap-3 text-xs text-gray-400">
+            <span className="flex items-center gap-1">
+              <Download className="h-3.5 w-3.5" />
+              {resource.downloadCount.toLocaleString()}
+            </span>
+            <span className="flex items-center gap-1">
+              <Calendar className="h-3.5 w-3.5" />
+              {format(new Date(resource.uploadedAt), "MMM yyyy")}
+            </span>
           </div>
         </div>
-      </CardContent>
-      
-      <CardFooter className="pt-0">
-        <Button asChild className="w-full font-semibold shadow-sm" variant="default">
-          <a href={resource.downloadUrl} download target="_blank" rel="noopener noreferrer">
-            <Download className="mr-2 h-4 w-4" /> Download Resource
-          </a>
-        </Button>
-      </CardFooter>
-    </Card>
+      </div>
+
+      {/* Download button */}
+      <div className="px-5 pb-4">
+        <a
+          href={resource.downloadUrl}
+          download={`${resource.title}.pdf`}
+          className="flex items-center justify-center gap-2 w-full py-2.5 px-4 bg-[#0a1628] hover:bg-[#132044] text-white text-sm font-semibold rounded-lg transition-all duration-200 group-hover:bg-[#C9A227] group-hover:text-white"
+          onClick={(e) => {
+            // Allow the default anchor behavior to trigger download
+          }}
+        >
+          <Download className="h-4 w-4" />
+          Download PDF
+        </a>
+      </div>
+    </div>
   );
 }

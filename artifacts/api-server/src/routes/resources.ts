@@ -14,6 +14,10 @@ import {
 
 const router = Router();
 
+function getApiDownloadUrl(req: { hostname: string; protocol: string }, resourceId: number): string {
+  return `/api/resources/${resourceId}/download`;
+}
+
 function formatResource(r: typeof resourcesTable.$inferSelect, subjectName: string) {
   return {
     id: r.id,
@@ -29,7 +33,7 @@ function formatResource(r: typeof resourcesTable.$inferSelect, subjectName: stri
     uploadedAt: r.uploadedAt.toISOString(),
     isVerified: r.isVerified,
     isTopperNote: r.isTopperNote,
-    downloadUrl: r.downloadUrl,
+    downloadUrl: `/api/resources/${r.id}/download`,
   };
 }
 
@@ -189,7 +193,31 @@ router.get("/resources/:resourceId/download", async (req, res) => {
     .set({ downloadCount: sql`${resourcesTable.downloadCount} + 1` })
     .where(eq(resourcesTable.id, resourceId));
 
-  res.redirect(row.downloadUrl);
+  const safeTitle = row.title
+    .replace(/[^a-zA-Z0-9\s\-_]/g, "")
+    .replace(/\s+/g, "_")
+    .substring(0, 80);
+  const filename = `${safeTitle}.pdf`;
+
+  try {
+    const upstream = await fetch(row.downloadUrl, {
+      headers: { "User-Agent": "AskUs-LawPlatform/1.0" },
+    });
+
+    if (!upstream.ok) {
+      res.status(502).json({ error: "Could not retrieve file" });
+      return;
+    }
+
+    res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Cache-Control", "no-cache");
+
+    const buffer = await upstream.arrayBuffer();
+    res.send(Buffer.from(buffer));
+  } catch {
+    res.status(502).json({ error: "File download failed" });
+  }
 });
 
 router.get("/search", async (req, res) => {
